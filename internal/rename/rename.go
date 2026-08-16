@@ -16,8 +16,6 @@ type Rename struct {
 	To   string
 }
 
-var planBuf []Rename
-
 // Plan 依据模板与分类生成重命名方案；同名冲突以序号消歧。
 // 模板支持占位符：{aspect} {tier} {w} {h} {i}。
 func Plan(metas []meta.Meta, template string) []Rename {
@@ -25,7 +23,7 @@ func Plan(metas []meta.Meta, template string) []Rename {
 		template = "{aspect}-{w}x{h}-{i}"
 	}
 	seen := map[string]int{}
-	planBuf = planBuf[:0]
+	var plans []Rename
 	for i, m := range metas {
 		class := meta.Classify(m)
 		base := render(template, m, class, i)
@@ -40,9 +38,9 @@ func Plan(metas []meta.Meta, template string) []Rename {
 			to = fmt.Sprintf("%s_%d", base, count)
 		}
 		to = to + "." + ext
-		planBuf = append(planBuf, Rename{From: m.Path, To: to})
+		plans = append(plans, Rename{From: m.Path, To: to})
 	}
-	return planBuf
+	return plans
 }
 
 // Apply 执行重命名（原地移动文件）。
